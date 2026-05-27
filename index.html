@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Authentification - Log In & Sign Up</title>
+    
+    <!-- Bootstrap CSS (CDN officiel) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* ============================================
+           STYLES PERSONNALISÉS (conservation du design)
+           ============================================ */
+        
+        /* --- Réinitialisation et fond général --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1a24 0%, #2a2a35 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+        }
+
+        /* Enveloppe contenant les deux écrans - version Bootstrap améliorée */
+        .app-container {
+            display: flex;
+            gap: 40px;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* --- Style d'un écran Mobile --- */
+        .phone-screen {
+            background-color: #212130;
+            width: 100%;
+            max-width: 400px;
+            min-width: 280px;
+            height: auto;
+            min-height: 700px;
+            border-radius: 32px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+            padding: 20px 28px 35px 28px;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease;
+        }
+
+        /* Effet au survol pour les écrans */
+        .phone-screen:hover {
+            transform: translateY(-5px);
+        }
+
+        /* Barre de statut */
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #65657b;
+            font-size: 0.75rem;
+            margin-bottom: 30px;
+            padding: 0 5px;
+        }
+
+        .status-icons {
+            display: flex;
+            gap: 6px;
+        }
+
+        /* Titres */
+        .screen-title {
+            color: #ffffff;
+            font-size: 2.2rem;
+            font-weight: 600;
+            margin-bottom: 30px;
+        }
+
+        /* Formulaires */
+        .auth-form {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* Grille pour les noms - version Bootstrap améliorée */
+        .name-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        /* Inputs avec bordures */
+        .input-group {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 14px 16px;
+            background-color: transparent;
+            border: 1px solid #4e2a3a;
+            border-radius: 25px;
+            color: #ffffff;
+            font-size: 0.9rem;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        /* Style pour les inputs avec icône */
+        .input-group .field-icon {
+            position: absolute;
+            left: 16px;
+            color: #65657b;
+            font-size: 0.9rem;
+            z-index: 1;
+        }
+
+        .input-group .field-icon ~ input {
+            padding-left: 42px;
+        }
+
+        /* Bouton "Show" pour mot de passe */
+        .password-toggle {
+            position: absolute;
+            right: 18px;
+            color: #65657b;
+            font-size: 0.85rem;
+            cursor: pointer;
+            user-select: none;
+            transition: color 0.2s ease;
+            z-index: 1;
+        }
+
+        .password-toggle:hover {
+            color: #f7445e;
+        }
+
+        .input-group input:focus {
+            border-color: #f7445e;
+            box-shadow: 0 0 0 2px rgba(247, 68, 94, 0.1);
+        }
+
+        .input-group input::placeholder {
+            color: #65657b;
+        }
+
+        /* Options (Remember me & liens) */
+        .form-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            margin-top: 4px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .checkbox-label {
+            color: #8e8e9f;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            margin: 0;
+        }
+
+        .checkbox-label input {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        /* Custom checkbox */
+        .custom-checkbox {
+            width: 18px;
+            height: 18px;
+            border: 1px solid #4e2a3a;
+            border-radius: 4px;
+            margin-right: 8px;
+            display: inline-block;
+            position: relative;
+            transition: all 0.2s ease;
+        }
+
+        .checkbox-label input:checked ~ .custom-checkbox {
+            border-color: #f7445e;
+            background-color: #f7445e;
+        }
+
+        .checkbox-label input:checked ~ .custom-checkbox::after {
+            content: '\f00c';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 10px;
+        }
+
+        /* Bouton principal */
+        .btn-primary {
+            background-color: #f7445e;
+            color: #ffffff;
+            border: none;
+            padding: 15px;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            background-color: #ff5a72;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(247, 68, 94, 0.3);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        /* Liens */
+        .accent-link {
+            color: #f7445e;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s ease;
+        }
+
+        .accent-link:hover {
+            color: #ff7b8f;
+            text-decoration: underline;
+        }
+
+        .accent-text {
+            color: #f7445e;
+        }
+
+        /* Section Social Login */
+        .social-login {
+            margin-top: auto;
+            text-align: center;
+            margin-top: 30px;
+            margin-bottom: 20px;
+        }
+
+        .separator-text {
+            color: #8e8e9f;
+            font-size: 0.85rem;
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        .separator-text::before,
+        .separator-text::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 30%;
+            height: 1px;
+            background: #4e2a3a;
+        }
+
+        .separator-text::before {
+            left: 0;
+        }
+
+        .separator-text::after {
+            right: 0;
+        }
+
+        .social-icons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .social-icon {
+            background-color: #ffffff;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            padding: 8px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .social-icon:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Footers */
+        .screen-footer,
+        .screen-footer2 {
+            text-align: center;
+            font-size: 0.85rem;
+            color: #8e8e9f;
+            margin-top: 20px;
+            padding-top: 20px;
+        }
+
+        .screen-footer span,
+        .screen-footer2 span {
+            margin-right: 5px;
+        }
+
+        /* Classes Bootstrap personnalisées */
+        .gap-3 {
+            gap: 1rem;
+        }
+
+        /* Media Queries pour la responsivité */
+        @media (max-width: 768px) {
+            body {
+                padding: 20px 15px;
+            }
+            
+            .app-container {
+                gap: 25px;
+            }
+            
+            .phone-screen {
+                max-width: 100%;
+                padding: 20px;
+            }
+            
+            .screen-title {
+                font-size: 1.8rem;
+                margin-bottom: 25px;
+            }
+            
+            .name-grid {
+                gap: 10px;
+            }
+            
+            .input-group input {
+                padding: 12px 16px;
+                font-size: 0.85rem;
+            }
+            
+            .btn-primary {
+                padding: 12px;
+                font-size: 0.9rem;
+            }
+            
+            .social-icons {
+                gap: 12px;
+            }
+            
+            .social-icon {
+                width: 35px;
+                height: 35px;
+                padding: 6px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .phone-screen {
+                min-height: auto;
+                padding: 15px;
+            }
+            
+            .status-bar {
+                margin-bottom: 20px;
+            }
+            
+            .form-options {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .screen-title {
+                font-size: 1.6rem;
+            }
+            
+            .separator-text::before,
+            .separator-text::after {
+                width: 25%;
+            }
+        }
+
+        /* Animation d'apparition */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .phone-screen {
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .phone-screen:first-child {
+            animation-delay: 0.1s;
+        }
+
+        .phone-screen:last-child {
+            animation-delay: 0.2s;
+        }
+
+        /* Style pour les inputs invalides */
+        .input-group input:invalid:focus {
+            border-color: #ff4444;
+        }
+
+        /* Scrollbar personnalisée */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #212130;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #f7445e;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ff5a72;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- ============================================
+             ÉCRAN 1 : CONNEXION (LOG IN)
+             ============================================ -->
+        <div class="phone-screen">
+            <!-- Barre de statut -->
+            <div class="status-bar">
+                <span>12:00</span>
+                <div class="status-icons">
+                    <i class="fa-solid fa-signal"></i>
+                    <i class="fa-solid fa-battery-three-quarters"></i>
+                </div>
+            </div>
+
+            <!-- Titre -->
+            <h1 class="screen-title">Log In</h1>
+
+            <!-- Formulaire de connexion -->
+            <form class="auth-form" id="loginForm">
+                <!-- Champ Username avec icône -->
+                <div class="input-group">
+                    <i class="fa-solid fa-user field-icon"></i>
+                    <input type="text" placeholder="Username" required>
+                </div>
+
+                <!-- Champ Password avec toggle -->
+                <div class="input-group">
+                    <i class="fa-solid fa-lock field-icon"></i>
+                    <input type="password" placeholder="Password" class="password-input" required>
+                    <span class="password-toggle" onclick="togglePassword(this)">Show</span>
+                </div>
+
+                <!-- Options supplémentaires -->
+                <div class="form-options">
+                    <label class="checkbox-label">
+                        <input type="checkbox">
+                        <span class="custom-checkbox"></span>
+                        Remember me
+                    </label>
+                    <a href="#" class="accent-link">Forgot Password</a>
+                </div>
+
+                <!-- Bouton de connexion -->
+                <button type="submit" class="btn-primary">Log in</button>
+            </form>
+
+            <!-- Section connexion sociale -->
+            <div class="social-login">
+                <p class="separator-text">Or Sign in with</p>
+                <div class="social-icons">
+                    <!-- Facebook -->
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="#1877F2" class="social-icon">
+                        <path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3v3h-3v6.95c4.56-.93 8-4.96 8-9.75z"/>
+                    </svg>
+                    <!-- Instagram -->
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#E1306C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="social-icon">
+                        <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                        <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                    </svg>
+                    <!-- Twitter/X -->
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="#000000" class="social-icon">
+                        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                    </svg>
+                    <!-- Google -->
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" class="social-icon">
+                        <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                        <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                        <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l3.66-2.85z"/>
+                        <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.85c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Footer avec lien vers inscription -->
+            <footer class="screen-footer">
+                <span>Don't have an account ?</span>
+                <a href="#" class="accent-link" onclick="switchToSignUp(event)">Sign up</a>
+            </footer>
+        </div>
+
+        <!-- ============================================
+             ÉCRAN 2 : INSCRIPTION (SIGN UP)
+             ============================================ -->
+        <div class="phone-screen">
+            <!-- Barre de statut -->
+            <div class="status-bar">
+                <span>12:00</span>
+                <div class="status-icons">
+                    <i class="fa-solid fa-signal"></i>
+                    <i class="fa-solid fa-battery-three-quarters"></i>
+                </div>
+            </div>
+
+            <!-- Titre -->
+            <h1 class="screen-title">Sign Up</h1>
+
+            <!-- Formulaire d'inscription -->
+            <form class="auth-form" id="signupForm">
+                <!-- Grille pour Prénom et Nom -->
+                <div class="name-grid">
+                    <div class="input-group">
+                        <input type="text" placeholder="First Name" required>
+                    </div>
+                    <div class="input-group">
+                        <input type="text" placeholder="Last Name" required>
+                    </div>
+                </div>
+
+                <!-- Champ Email -->
+                <div class="input-group">
+                    <input type="email" placeholder="Email" required>
+                </div>
+
+                <!-- Champ Mot de passe -->
+                <div class="input-group">
+                    <input type="password" placeholder="Password" class="password-input" required>
+                    <span class="password-toggle" onclick="togglePassword(this)">Show</span>
+                </div>
+
+                <!-- Champ Confirmation mot de passe -->
+                <div class="input-group">
+                    <input type="password" placeholder="Confirm Password" class="password-input" required>
+                    <span class="password-toggle" onclick="togglePassword(this)">Show</span>
+                </div>
+
+                <!-- Case à cocher conditions -->
+                <div class="form-options">
+                    <label class="checkbox-label">
+                        <input type="checkbox" required>
+                        <span class="custom-checkbox"></span>
+                        I Agree with <span class="accent-text">privacy</span> and <span class="accent-text">policy</span>
+                    </label>
+                </div>
+
+                <!-- Bouton d'inscription -->
+                <button type="submit" class="btn-primary">Sign up</button>
+            </form>
+
+            <!-- Footer avec lien vers connexion -->
+            <footer class="screen-footer2">
+                <span>Already have an account ?</span>
+                <a href="#" class="accent-link" onclick="switchToLogin(event)">Sign in</a>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle (optionnel pour certaines fonctionnalités) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Script personnalisé pour les interactions -->
+    <script>
+        // Fonction pour afficher/masquer le mot de passe
+        function togglePassword(element) {
+            const inputGroup = element.parentElement;
+            const passwordInput = inputGroup.querySelector('.password-input');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                element.textContent = 'Hide';
+            } else {
+                passwordInput.type = 'password';
+                element.textContent = 'Show';
+            }
+        }
+
+        // Fonction pour passer à l'écran d'inscription
+        function switchToSignUp(event) {
+            event.preventDefault();
+            const screens = document.querySelectorAll('.phone-screen');
+            // Scroll smooth vers l'écran d'inscription
+            screens[1].scrollIntoView({ 
+                behavior: 'smooth', 
+                block: 'center' 
+            });
+            
+            // Animation de mise en évidence
+            screens[1].style.transform = 'scale(1.02)';
+            setTimeout(() => {
+                screens[1].style.transform = '';
+            }, 300);
+        }
+
+        // Fonction pour passer à l'écran de connexion
+        function switchToLogin(event) {
+            event.preventDefault();
+            const screens = document.querySelectorAll('.phone-screen');
+            // Scroll smooth vers l'écran de connexion
+            screens[0].scrollIntoView({ 
+                behavior: 'smooth', 
+                block: 'center' 
+            });
+            
+            // Animation de mise en évidence
+            screens[0].style.transform = 'scale(1.02)';
+            setTimeout(() => {
+                screens[0].style.transform = '';
+            }, 300);
+        }
+
+        // Gestion de la soumission du formulaire de connexion
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Récupération des valeurs
+            const username = this.querySelector('input[placeholder="Username"]').value;
+            const password = this.querySelector('input[placeholder="Password"]').value;
+            
+            // Validation simple
+            if (username.trim() === '') {
+                showNotification('Please enter your username', 'error');
+                return;
+            }
+            
+            if (password.trim() === '') {
+                showNotification('Please enter your password', 'error');
+                return;
+            }
+            
+            // Simulation de connexion réussie
+            showNotification(`Welcome back, ${username}!`, 'success');
+            
+            // Réinitialisation du formulaire (optionnel)
+            // this.reset();
+        });
+
+        // Gestion de la soumission du formulaire d'inscription
+        document.getElementById('signupForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Récupération des valeurs
+            const firstName = this.querySelector('input[placeholder="First Name"]').value;
+            const lastName = this.querySelector('input[placeholder="Last Name"]').value;
+            const email = this.querySelector('input[placeholder="Email"]').value;
+            const password = this.querySelectorAll('input[placeholder="Password"]')[0].value;
+            const confirmPassword = this.querySelectorAll('input[placeholder="Confirm Password"]')[0].value;
+            const termsAccepted = this.querySelector('input[type="checkbox"]').checked;
+            
+            // Validations
+            if (firstName.trim() === '' || lastName.trim() === '') {
+                showNotification('Please enter your full name', 'error');
+                return;
+            }
+            
+            if (email.trim() === '' || !email.includes('@')) {
+                showNotification('Please enter a valid email address', 'error');
+                return;
+            }
+            
+            if (password.length < 6) {
+                showNotification('Password must be at least 6 characters', 'error');
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                showNotification('Passwords do not match', 'error');
+                return;
+            }
+            
+            if (!termsAccepted) {
+                showNotification('Please accept the terms and conditions', 'error');
+                return;
+            }
+            
+            // Simulation d'inscription réussie
+            showNotification(`Welcome ${firstName}! Your account has been created.`, 'success');
+            
+            // Optionnel : basculer vers l'écran de connexion après délai
+            setTimeout(() => {
+                switchToLogin(new Event('click'));
+            }, 2000);
+            
+            // Réinitialisation du formulaire
+            // this.reset();
+        });
+
+        // Fonction pour afficher des notifications
+        function showNotification(message, type) {
+            // Création de l'élément de notification
+            const notification = document.createElement('div');
+            notification.textContent = message;
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 15px 20px;
+                background-color: ${type === 'success' ? '#4caf50' : '#f44336'};
+                color: white;
+                border-radius: 10px;
+                font-weight: 500;
+                z-index: 10000;
+                animation: slideInRight 0.3s ease-out;
+                box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+                max-width: 300px;
+                font-size: 14px;
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Animation de disparition
+            setTimeout(() => {
+                notification.style.animation = 'slideOutRight 0.3s ease-out';
+                setTimeout(() => {
+                    notification.remove();
+                }, 300);
+            }, 3000);
+        }
+
+        // Ajout des animations CSS pour les notifications
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideInRight {
+                from {
+                    transform: translateX(100%);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+            }
+            
+            @keyframes slideOutRight {
+                from {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+                to {
+                    transform: translateX(100%);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Empêcher la soumission par Enter de déclencher des comportements indésirables
+        document.querySelectorAll('form').forEach(form => {
+            form.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    const submitButton = this.querySelector('.btn-primary');
+                    if (submitButton) {
+                        submitButton.click();
+                    }
+                }
+            });
+        });
+
+        // Animation de chargement des écrans au scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+        
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+        
+        // Appliquer l'observation aux écrans
+        document.querySelectorAll('.phone-screen').forEach(screen => {
+            screen.style.opacity = '0';
+            screen.style.transform = 'translateY(20px)';
+            screen.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+            observer.observe(screen);
+        });
+    </script>
+</body>
+</html>
